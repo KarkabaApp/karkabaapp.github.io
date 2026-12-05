@@ -54,3 +54,8 @@ a { color: var(--ink); font-weight: 700; }
 }
 
 footer { text-align: center; margin-top: 8px; }
+
+.downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 24px; }
+.downloads .download { margin: 0; }
+.download.play { background: var(--white); }
+@media (max-width: 480px) { .downloads { grid-template-columns: 1fr; } }
