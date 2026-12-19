@@ -106,12 +106,42 @@
   footer { font-size: 16px; color: var(--ink-soft); }
   footer a { color: var(--ink); font-weight: 700; }
 
+  /* TikTok and Instagram block store links in their own browser (TikTok
+     since 2023): a sheet tells how to open the page in the real browser. */
+  .sheet { position: fixed; inset: 0; z-index: 5; display: none; }
+  .sheet.on { display: block; }
+  .sheet .dim { position: absolute; inset: 0; background: rgba(42, 27, 77, .55); }
+  .sheet .card {
+    position: absolute; left: 14px; right: 14px; bottom: max(18px, env(safe-area-inset-bottom));
+    max-width: 440px; margin: 0 auto;
+    background: var(--white); border: 3px solid var(--ink); border-radius: 26px;
+    box-shadow: 0 6px 0 var(--ink); padding: 22px 20px 18px; text-align: center;
+    animation: pop .35s cubic-bezier(.2, 1.4, .4, 1) both;
+  }
+  .sheet h2 { margin: 0 0 6px; font-size: 24px; }
+  .sheet p { margin: 0 0 16px; font-size: 18px; color: var(--ink-soft); }
+  .sheet .dots {
+    display: inline-block; padding: 0 10px; border: 2px solid var(--ink);
+    border-radius: 10px; color: var(--ink); font-weight: 800; letter-spacing: 2px;
+  }
+  .sheet button { font-family: inherit; cursor: pointer; }
+  .sheet .btn { width: 100%; padding: 11px 16px; font-size: 20px; margin: 0 0 12px; }
+  .sheet .copy { background: var(--sun); }
+  .sheet .try { display: block; margin: 0 0 8px; font-size: 17px; color: var(--ink); }
+  .sheet .close { box-shadow: none; border-width: 0; background: none; font-size: 17px; margin: 0; color: var(--ink-soft); }
+  /* Points at TikTok's ⋯, at the top right of the screen. */
+  .sheet .arrow {
+    position: absolute; top: max(10px, env(safe-area-inset-top)); right: 18px;
+    width: 64px; height: 64px; animation: nudge 1s ease-in-out infinite alternate;
+  }
+  @keyframes nudge { to { transform: translate(4px, -8px); } }
+
   /* Everything pops in once, like the app's cards. */
   @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
   .pop { animation: pop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
   .d1 { animation-delay: .05s; } .d2 { animation-delay: .12s; }
   .d3 { animation-delay: .19s; } .d4 { animation-delay: .26s; }
-  @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .pop, .sheet .card, .sheet .arrow { animation: none; } }
 </style>
 </head>
 <body>
@@ -128,11 +158,11 @@
   <div class="pop d2">
     <span class="pill">حمّل اللعبة</span>
     <div class="stores">
-      <a class="btn apple" href="https://apps.apple.com/app/id6822246811">
+      <a class="btn apple store" href="https://apps.apple.com/app/id6822246811">
         <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         App Store
       </a>
-      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.helal.karkaba">
+      <a class="btn play store" href="https://play.google.com/store/apps/details?id=com.helal.karkaba">
         <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Google Play
       </a>
@@ -171,5 +201,63 @@
 
   <footer class="pop d4"><a href="./">عن كركبة</a> · <a href="privacy.html">الخصوصية</a></footer>
 </main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="dim" data-close></div>
+  <svg class="arrow" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 56 C 20 30, 34 18, 52 12 M52 12 l-14 -2 M52 12 l-4 13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="card">
+    <h2 id="sheet-title"><span id="sheet-app">تيك توك</span> ما يفتح المتجر</h2>
+    <p>اضغط <span class="dots">⋯</span> فوق واختر الفتح في المتصفح، وبعدها اضغط زر المتجر مرة ثانية.</p>
+    <button class="btn copy" id="copy" type="button">انسخ رابط المتجر</button>
+    <a class="try" id="try" href="#">جرّب تفتحه من هنا</a>
+    <button class="btn close" type="button" data-close>تمام</button>
+  </div>
+</div>
+
+<script>
+  // TikTok, Instagram and the like open links in their own browser, which
+  // refuses App Store and Google Play links («Action can't be completed»).
+  (function () {
+    var ua = navigator.userAgent || '';
+    var app = /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? 'تيك توك'
+      : /Instagram/i.test(ua) ? 'إنستقرام'
+      : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'فيسبوك'
+      : /Snapchat/i.test(ua) ? 'سناب شات'
+      : null;
+    if (!app) return;
+    var sheet = document.getElementById('sheet');
+    var copy = document.getElementById('copy');
+    var link = '';
+    document.getElementById('sheet-app').textContent = app;
+    document.querySelectorAll('.store').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        link = a.href;
+        document.getElementById('try').href = link;
+        copy.textContent = 'انسخ رابط المتجر';
+        sheet.classList.add('on');
+      });
+    });
+    document.querySelectorAll('[data-close]').forEach(function (el) {
+      el.addEventListener('click', function () { sheet.classList.remove('on'); });
+    });
+    copy.addEventListener('click', function () {
+      var done = function () { copy.textContent = 'تم النسخ، الصقه في المتصفح'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done, fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var t = document.createElement('textarea');
+        t.value = link; t.setAttribute('readonly', '');
+        t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(t);
+      }
+    });
+  })();
+</script>
 </body>
 </html>
