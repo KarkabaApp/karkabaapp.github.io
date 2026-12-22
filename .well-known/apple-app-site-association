@@ -1,0 +1,20 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "VFJHA2ZCK9.com.helal.karkaba",
+          "VFJHA2ZCK9.com.helal.karkaba.dev"
+        ],
+        "components": [
+          {
+            "/": "/join"
+          },
+          {
+            "/": "/join.html"
+          }
+        ]
+      }
+    ]
+  }
+}

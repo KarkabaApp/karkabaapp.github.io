@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff4e0">
+<meta name="robots" content="noindex">
+<title>كركبة · ادخل الغرفة</title>
+<meta name="description" content="عندك دعوة لغرفة في كركبة">
+<meta property="og:title" content="ادخل الغرفة في كركبة">
+<meta property="og:description" content="العبوا وأنتم بعيدين عن بعض">
+<meta property="og:image" content="https://karkabaapp.github.io/icon.png">
+<meta property="og:url" content="https://karkabaapp.github.io/join">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<!-- A room's link (lib/shared/online/room_invite.dart). With كركبة on the
+     phone the link opens the app and this page never shows. The code is
+     after the #, so it stays on the phone: the browser doesn't send it. -->
+<style>
+  /* The app's look (docs/design.md): cream page, ink outlines, sticker
+     cards with a hard shadow, a little tilt. */
+  @font-face {
+    font-family: "Baloo Bhaijaan 2";
+    src: url("fonts/BalooBhaijaan2.woff") format("woff");
+    font-weight: 400 800;
+    font-display: swap;
+  }
+  :root {
+    --cream: #fff4e0;
+    --ink: #2a1b4d;
+    --ink-soft: #5e5180;
+    --white: #ffffff;
+    --sun: #ffc83d;
+    --pink: #ff5fa2;
+    --sky: #33b7f2;
+    --mint: #34d399;
+    --grape: #8c5cf5;
+    --tangerine: #ff7a1a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Confetti shapes behind everything, like the app's backgrounds. */
+  .bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .bg span {
+    position: absolute; border: 3px solid var(--ink); opacity: .9;
+  }
+  .bg .a { width: 150px; height: 150px; border-radius: 50%; background: var(--sun); top: -50px; left: -40px; }
+  .bg .b { width: 70px; height: 70px; border-radius: 20px; background: var(--pink); top: 17%; right: -44px; transform: rotate(18deg); }
+  .bg .c { width: 46px; height: 46px; border-radius: 50%; background: var(--sky); top: 56%; left: -22px; }
+  .bg .d { width: 120px; height: 120px; border-radius: 34px; background: var(--mint); bottom: -46px; right: 12%; transform: rotate(-14deg); }
+  .bg .e { width: 34px; height: 34px; border-radius: 10px; background: var(--grape); bottom: 9%; left: 8%; transform: rotate(24deg); }
+  .bg .f { width: 26px; height: 26px; border-radius: 50%; background: var(--tangerine); top: 9%; right: 26%; }
+
+  main {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 440px; margin: 0 auto;
+    padding: max(36px, env(safe-area-inset-top)) 22px max(36px, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  .icon {
+    width: 124px; height: 124px; display: block; margin: 0 auto 14px;
+    border: 4px solid var(--ink); border-radius: 32px;
+    box-shadow: 0 7px 0 var(--ink); transform: rotate(-6deg);
+  }
+  h1 { font-size: 52px; line-height: 1.1; margin: 0; font-weight: 800; }
+  .tagline { color: var(--ink-soft); font-size: 18px; margin: 6px auto 26px; max-width: 300px; text-wrap: balance; }
+
+  .pill {
+    display: inline-block; margin: 0 0 12px; padding: 2px 16px;
+    background: var(--ink); color: var(--cream);
+    border-radius: 999px; font-size: 16px; font-weight: 700;
+  }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    text-decoration: none; color: var(--ink);
+    background: var(--white);
+    border: 3px solid var(--ink); border-radius: 22px;
+    box-shadow: 0 6px 0 var(--ink);
+    font-weight: 800;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--grape); outline-offset: 4px; }
+  .btn svg { flex: none; }
+
+  .stores { display: grid; gap: 16px; margin: 0 0 30px; }
+  .stores .btn { padding: 13px 18px; font-size: 22px; }
+  .stores .apple { background: var(--sun); transform: rotate(-1deg); }
+  .stores .play { transform: rotate(1deg); }
+  .stores .apple:active, .stores .play:active { transform: translateY(4px); }
+
+  footer { font-size: 16px; color: var(--ink-soft); }
+  footer a { color: var(--ink); font-weight: 700; }
+
+  /* Everything pops in once, like the app's cards. */
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+  .pop { animation: pop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .d1 { animation-delay: .05s; } .d2 { animation-delay: .12s; }
+  .d3 { animation-delay: .19s; } .d4 { animation-delay: .26s; }
+  @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+
+  #room h1 { font-size: 40px; }
+  .code { font-size: 58px; font-weight: 800; line-height: 1.1; letter-spacing: 2px; direction: ltr; margin: 0 0 20px; }
+  .enter { background: var(--sun); padding: 15px 18px; font-size: 26px; margin: 0 0 12px; }
+  .note { font-size: 17px; color: var(--ink-soft); margin: 0 0 34px; text-wrap: balance; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="a"></span><span class="b"></span><span class="c"></span>
+  <span class="d"></span><span class="e"></span><span class="f"></span>
+</div>
+
+<main>
+  <img class="icon pop" src="icon.png" alt="" width="124" height="124">
+  <div id="room" hidden>
+    <h1 class="pop d1">وصلتك دعوة لغرفة</h1>
+    <p class="tagline pop d1">الكود</p>
+    <p class="code pop d2" id="code"></p>
+    <a class="btn enter pop d2" id="enter">ادخل الغرفة</a>
+    <p class="note pop d2">ما انفتحت؟ حمّل كركبة أو حدّثها، وارجع اضغط الرابط.</p>
+  </div>
+  <div id="none">
+    <h1 class="pop d1">كركبة</h1>
+    <p class="tagline pop d1">الرابط ناقص. اطلب من صاحب الغرفة يرسله لك من جديد.</p>
+  </div>
+
+  <div class="pop d3">
+    <span class="pill">ما عندك كركبة؟</span>
+    <div class="stores">
+      <a class="btn apple store" href="https://apps.apple.com/app/id6822246811">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        App Store
+      </a>
+      <a class="btn play store" href="https://play.google.com/store/apps/details?id=com.helal.karkaba">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Google Play
+      </a>
+    </div>
+  </div>
+</main>
+<script>
+  function show() {
+    var code = (/^#([1-9][0-9]{5})$/.exec(location.hash) || [])[1];
+    document.getElementById('room').hidden = !code;
+    document.getElementById('none').hidden = !!code;
+    if (!code) return;
+    document.getElementById('code').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+    // Android goes to Google Play by itself when the app isn't there.
+    document.getElementById('enter').href = /Android/.test(navigator.userAgent)
+      ? 'intent://join/' + code + '#Intent;scheme=karkaba;package=com.helal.karkaba;end'
+      : 'karkaba://join/' + code;
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>
