@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.helal.karkaba",
+      "sha256_cert_fingerprints": [
+        "6C:DB:E9:4D:D5:B7:16:A6:1B:84:09:99:EA:49:43:AC:AD:B7:B3:2D:6B:33:CA:4F:BB:8C:02:93:9F:40:42:3C",
+        "CD:57:AB:AD:FC:69:7F:95:3C:73:3B:40:0B:C1:C6:06:B0:DD:72:6A:5A:98:DB:6D:43:64:CC:5F:7D:E8:BD:19",
+        "9F:5E:2A:FE:50:CF:D9:DB:9A:F6:C4:38:D5:70:15:35:C3:92:22:64:35:6D:F4:EB:DF:95:9C:8E:3E:61:2E:71"
+      ]
+    }
+  }
+]
